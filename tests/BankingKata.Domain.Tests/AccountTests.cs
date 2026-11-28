@@ -229,4 +229,31 @@ public class AccountTests
         statement[2].Amount.Should().Be(1000m);
         statement[2].Balance.Should().Be(1000m);
     }
+
+
+    [Fact]
+    public void GetStatement_Should_Calculate_Balances_In_Chronological_Order_When_Transactions_Are_Recorded_Out_Of_Order()
+    {
+        var account = new Account();
+        var date10Jan = new DateTime(2026, 1, 10);
+        var date13Jan = new DateTime(2026, 1, 13);
+        var date14Jan = new DateTime(2026, 1, 14);
+
+        account.Deposit(2000m, date13Jan);
+        account.Withdraw(500m, date14Jan);
+        account.Deposit(1000m, date10Jan);
+
+        var statement = account.GetStatement();
+
+        statement.Should().HaveCount(3);
+        statement[0].Date.Should().Be(date14Jan);
+        statement[0].Amount.Should().Be(-500m);
+        statement[0].Balance.Should().Be(2500m);
+        statement[1].Date.Should().Be(date13Jan);
+        statement[1].Amount.Should().Be(2000m);
+        statement[1].Balance.Should().Be(3000m);
+        statement[2].Date.Should().Be(date10Jan);
+        statement[2].Amount.Should().Be(1000m);
+        statement[2].Balance.Should().Be(1000m);
+    }
 }
