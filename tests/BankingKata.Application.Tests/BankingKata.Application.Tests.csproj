@@ -18,6 +18,7 @@
 
   <ItemGroup>
 	<ProjectReference Include="..\..\src\BankingKata.Application\BankingKata.Application.csproj" />
+	<ProjectReference Include="..\..\src\BankingKata.Infrastructure\BankingKata.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
