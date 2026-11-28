@@ -53,4 +53,64 @@ public class AccountTests
         transaction.Date.Should().Be(depositDate);
         transaction.Amount.Should().Be(depositAmount);
     }
+
+    [Fact]
+    public void Withdraw_Should_Decrease_Balance()
+    {
+        var account = new Account();
+        var depositDate = new DateTime(2026, 1, 10);
+        var withdrawDate = new DateTime(2026, 1, 13);
+
+        account.Deposit(1000m, depositDate);
+        account.Withdraw(500m, withdrawDate);
+
+        account.Balance.Should().Be(500m);
+    }
+
+    [Fact]
+    public void Withdraw_Should_Record_Transaction_With_Negative_Amount()
+    {
+        var account = new Account();
+        var depositDate = new DateTime(2026, 1, 10);
+        var withdrawDate = new DateTime(2026, 1, 13);
+
+        account.Deposit(1000m, depositDate);
+        account.Withdraw(500m, withdrawDate);
+
+        account.Transactions.Should().HaveCount(2);
+        var withdrawTransaction = account.Transactions[1];
+        withdrawTransaction.Date.Should().Be(withdrawDate);
+        withdrawTransaction.Amount.Should().Be(-500m);
+    }
+
+    [Fact]
+    public void Withdraw_Equal_To_Balance_Should_Be_Allowed()
+    {
+        var account = new Account();
+        var depositDate = new DateTime(2026, 1, 10);
+        var withdrawDate = new DateTime(2026, 1, 13);
+
+        account.Deposit(1000m, depositDate);
+        account.Withdraw(1000m, withdrawDate);
+
+        account.Balance.Should().Be(0m);
+    }
+
+    [Fact]
+    public void Withdraw_Greater_Than_Balance_Should_Throw_And_Not_Modify_Account()
+    {
+        var account = new Account();
+        var depositDate = new DateTime(2026, 1, 10);
+        var withdrawDate = new DateTime(2026, 1, 13);
+
+        account.Deposit(1000m, depositDate);
+
+        var action = () => account.Withdraw(1500m, withdrawDate);
+
+        action.Should().Throw<InsufficientFundsException>()
+            .WithMessage("*Cannot withdraw more than available balance*");
+
+        account.Balance.Should().Be(1000m);
+        account.Transactions.Should().HaveCount(1);
+    }
 }

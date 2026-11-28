@@ -12,4 +12,14 @@ public class Account
     {
         _transactions.Add(new Transaction(date, amount));
     }
+
+    public void Withdraw(decimal amount, DateTime date)
+    {
+        if (amount > Balance)
+        {
+            throw new InsufficientFundsException("Cannot withdraw more than available balance");
+        }
+
+        _transactions.Add(new Transaction(date, -amount));
+    }
 }
