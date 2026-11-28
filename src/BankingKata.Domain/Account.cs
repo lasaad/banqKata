@@ -34,7 +34,9 @@ public class Account
             lines.Add(new StatementLine(transaction.Date, transaction.Amount, runningBalance));
         }
 
-        lines.Reverse();
-        return lines.AsReadOnly();
+        return lines
+            .OrderByDescending(l => l.Date)
+            .ToList()
+            .AsReadOnly();
     }
 }
