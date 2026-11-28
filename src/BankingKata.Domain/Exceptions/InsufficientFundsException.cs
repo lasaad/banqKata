@@ -1,4 +1,4 @@
-namespace BankingKata.Domain;
+namespace BankingKata.Domain.Exceptions;
 
 public class InsufficientFundsException : Exception
 {

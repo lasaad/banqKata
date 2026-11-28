@@ -8,6 +8,7 @@ namespace BankingKata.Application.Tests.Repositories;
 
 public class InMemoryAccountRepositoryTests
 {
+    // Vérifie qu’un compte sauvegardé peut être retrouvé avec son identifiant.
     [Fact]
     public void Save_And_GetById_Should_Persist_And_Retrieve_Account()
     {
@@ -26,6 +27,7 @@ public class InMemoryAccountRepositoryTests
         retrievedAccount.Transactions.Should().HaveCount(1);
     }
 
+    // Vérifie qu’un identifiant inconnu ne retourne aucun compte.
     [Fact]
     public void GetById_With_Unknown_Id_Should_Return_Null()
     {
@@ -37,6 +39,7 @@ public class InMemoryAccountRepositoryTests
         result.Should().BeNull();
     }
 
+    // Vérifie que le dépôt conserve plusieurs comptes.
     [Fact]
     public void Save_Multiple_Accounts_Should_Store_All()
     {
@@ -59,6 +62,7 @@ public class InMemoryAccountRepositoryTests
         retrieved2!.Balance.Should().Be(2000m);
     }
 
+    // Vérifie qu’une nouvelle sauvegarde met à jour le compte existant.
     [Fact]
     public void Save_Same_Account_Twice_Should_Update()
     {
