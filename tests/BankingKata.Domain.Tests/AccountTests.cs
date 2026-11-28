@@ -113,4 +113,120 @@ public class AccountTests
         account.Balance.Should().Be(1000m);
         account.Transactions.Should().HaveCount(1);
     }
+
+    [Fact]
+    public void GetStatement_On_Empty_Account_Should_Return_Empty_List()
+    {
+        var account = new Account();
+
+        var statement = account.GetStatement();
+
+        statement.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void GetStatement_With_One_Deposit_Should_Return_One_Line()
+    {
+        var account = new Account();
+        var depositDate = new DateTime(2026, 1, 10);
+
+        account.Deposit(1000m, depositDate);
+
+        var statement = account.GetStatement();
+
+        statement.Should().HaveCount(1);
+        var line = statement[0];
+        line.Date.Should().Be(depositDate);
+        line.Amount.Should().Be(1000m);
+        line.Balance.Should().Be(1000m);
+    }
+
+    [Fact]
+    public void GetStatement_With_One_Withdrawal_Should_Return_Line_With_Negative_Amount()
+    {
+        var account = new Account();
+        var depositDate = new DateTime(2026, 1, 10);
+        var withdrawDate = new DateTime(2026, 1, 13);
+
+        account.Deposit(1000m, depositDate);
+        account.Withdraw(500m, withdrawDate);
+
+        var statement = account.GetStatement();
+
+        statement.Should().HaveCount(2);
+        var withdrawalLine = statement[0];
+        withdrawalLine.Date.Should().Be(withdrawDate);
+        withdrawalLine.Amount.Should().Be(-500m);
+        withdrawalLine.Balance.Should().Be(500m);
+    }
+
+    [Fact]
+    public void GetStatement_With_Multiple_Transactions_Should_Calculate_Running_Balance()
+    {
+        var account = new Account();
+        var date1 = new DateTime(2026, 1, 10);
+        var date2 = new DateTime(2026, 1, 13);
+        var date3 = new DateTime(2026, 1, 14);
+
+        account.Deposit(1000m, date1);
+        account.Deposit(2000m, date2);
+        account.Withdraw(500m, date3);
+
+        var statement = account.GetStatement();
+
+        statement.Should().HaveCount(3);
+        statement[0].Balance.Should().Be(2500m);
+        statement[1].Balance.Should().Be(3000m);
+        statement[2].Balance.Should().Be(1000m);
+    }
+
+    [Fact]
+    public void GetStatement_Should_Return_Lines_In_Reverse_Chronological_Order()
+    {
+        var account = new Account();
+        var date1 = new DateTime(2026, 1, 10);
+        var date2 = new DateTime(2026, 1, 13);
+        var date3 = new DateTime(2026, 1, 14);
+
+        account.Deposit(1000m, date1);
+        account.Deposit(2000m, date2);
+        account.Withdraw(500m, date3);
+
+        var statement = account.GetStatement();
+
+        statement.Should().HaveCount(3);
+        statement[0].Date.Should().Be(date3);
+        statement[1].Date.Should().Be(date2);
+        statement[2].Date.Should().Be(date1);
+    }
+
+    [Fact]
+    public void GetStatement_Acceptance_Test_With_Example_From_Specification()
+    {
+        var account = new Account();
+        var date10Jan = new DateTime(2026, 1, 10);
+        var date13Jan = new DateTime(2026, 1, 13);
+        var date14Jan = new DateTime(2026, 1, 14);
+
+        account.Deposit(1000m, date10Jan);
+        account.Deposit(2000m, date13Jan);
+        account.Withdraw(500m, date14Jan);
+
+        var statement = account.GetStatement();
+
+        statement.Should().HaveCount(3);
+
+        // Most recent first
+        statement[0].Date.Should().Be(date14Jan);
+        statement[0].Amount.Should().Be(-500m);
+        statement[0].Balance.Should().Be(2500m);
+
+        statement[1].Date.Should().Be(date13Jan);
+        statement[1].Amount.Should().Be(2000m);
+        statement[1].Balance.Should().Be(3000m);
+
+        statement[2].Date.Should().Be(date10Jan);
+        statement[2].Amount.Should().Be(1000m);
+        statement[2].Balance.Should().Be(1000m);
+    }
 }

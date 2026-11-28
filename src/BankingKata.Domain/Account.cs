@@ -22,4 +22,19 @@ public class Account
 
         _transactions.Add(new Transaction(date, -amount));
     }
+
+    public IReadOnlyList<StatementLine> GetStatement()
+    {
+        var lines = new List<StatementLine>();
+        decimal runningBalance = 0m;
+
+        foreach (var transaction in _transactions)
+        {
+            runningBalance += transaction.Amount;
+            lines.Add(new StatementLine(transaction.Date, transaction.Amount, runningBalance));
+        }
+
+        lines.Reverse();
+        return lines.AsReadOnly();
+    }
 }
